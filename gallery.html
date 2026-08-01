@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Our Memories</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0605;
+  --bg-2: #1a0f08;
+  --bg-3: #2d1810;
+  --gold: #d4af37;
+  --gold-light: #f4d03f;
+  --gold-dark: #b8941f;
+  --champagne: #f7e7c1;
+  --cream: #fff8e7;
+  --rose: #e8b4b8;
+  --text: #e8d9b5;
+  --text-dim: #a89878;
+  --muted: #6a5a44;
+  --serif: 'Cormorant Garamond', serif;
+  --display: 'Cinzel Decorative', serif;
+  --ui: 'Jost', sans-serif;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--serif); overflow-x: hidden; }
+body {
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 30%, rgba(45, 24, 16, 0.5) 0%, transparent 70%),
+    radial-gradient(ellipse at top, rgba(212, 175, 55, 0.08) 0%, transparent 50%),
+    var(--bg);
+  min-height: 100vh; position: relative;
+}
+#particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+body::after { content: ''; position: fixed; inset: 0; background: radial-gradient(ellipse at center, transparent 35%, rgba(0,0,0,0.7) 100%); pointer-events: none; z-index: 2; }
+
+.music-toggle { position: fixed; top: 1.75rem; right: 1.75rem; z-index: 100; width: 48px; height: 48px; border-radius: 50%; background: rgba(212, 175, 55, 0.08); border: 1px solid rgba(212, 175, 55, 0.3); backdrop-filter: blur(12px); color: var(--gold); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.4s; }
+.music-toggle:hover { background: rgba(212, 175, 55, 0.18); box-shadow: 0 0 25px rgba(212, 175, 55, 0.35); transform: scale(1.05); }
+.music-toggle svg { width: 20px; height: 20px; }
+.music-toggle .icon-on { display: none; }
+.music-toggle.playing .icon-off { display: none; }
+.music-toggle.playing .icon-on { display: block; }
+.music-toggle.playing { animation: musicPulse 2s ease-in-out infinite; }
+@keyframes musicPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.4); } 50% { box-shadow: 0 0 0 12px rgba(212, 175, 55, 0); } }
+
+.page { position: relative; z-index: 3; }
+
+.gallery-header { text-align: center; padding: 7rem 2rem 4rem; max-width: 800px; margin: 0 auto; }
+.eyebrow { font-family: var(--ui); font-size: 0.7rem; letter-spacing: 0.45em; text-transform: uppercase; color: var(--gold); margin-bottom: 1.75rem; opacity: 0.85; display: flex; align-items: center; justify-content: center; }
+.eyebrow::before, .eyebrow::after { content: ''; display: inline-block; width: 50px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); margin: 0 1.25rem; }
+
+h1 {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(2rem, 5vw, 3.75rem);
+  line-height: 1.1;
+  color: var(--cream);
+  margin-bottom: 1.5rem;
+  letter-spacing: 0.01em;
+  animation: fadeInUp 1.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+h1 em { font-style: italic; font-weight: 400; background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--gold-dark)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+
+.subtitle { font-family: var(--serif); font-size: 1.2rem; font-style: italic; color: var(--text-dim); font-weight: 300; animation: fadeInUp 1.4s 0.2s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+.divider { display: flex; align-items: center; justify-content: center; margin: 2rem 0; gap: 1rem; }
+.divider .line { width: 80px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+.divider .diamond { width: 6px; height: 6px; background: var(--gold); transform: rotate(45deg); box-shadow: 0 0 10px var(--gold); }
+
+.gallery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; max-width: 1200px; margin: 0 auto; padding: 0 2rem 5rem; }
+
+.memory-card { background: rgba(255, 248, 231, 0.025); border: 1px solid rgba(212, 175, 55, 0.2); border-radius: 8px; overflow: hidden; backdrop-filter: blur(10px); transition: all 0.7s cubic-bezier(0.16, 1, 0.3, 1); position: relative; opacity: 0; transform: translateY(40px); }
+.memory-card.visible { opacity: 1; transform: translateY(0); }
+.memory-card::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(212, 175, 55, 0.08), transparent 50%); opacity: 0; transition: opacity 0.6s; pointer-events: none; z-index: 1; }
+.memory-card:hover { border-color: rgba(212, 175, 55, 0.7); box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6), 0 0 40px rgba(212, 175, 55, 0.25); transform: translateY(-10px); }
+.memory-card:hover::before { opacity: 1; }
+
+.memory-image-wrap { position: relative; height: 280px; overflow: hidden; }
+.memory-image { width: 100%; height: 100%; object-fit: cover; transition: transform 1s cubic-bezier(0.16, 1, 0.3, 1); filter: brightness(0.8) sepia(0.15) saturate(0.9); }
+.memory-card:hover .memory-image { transform: scale(1.08); filter: brightness(1) sepia(0) saturate(1.05); }
+.memory-image-wrap::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 50%, rgba(10, 6, 5, 0.7) 100%); pointer-events: none; }
+.memory-number { position: absolute; top: 1rem; right: 1rem; font-family: var(--display); font-size: 0.85rem; color: var(--gold); letter-spacing: 0.2em; z-index: 2; background: rgba(10,6,5,0.6); padding: 0.3rem 0.7rem; border: 1px solid rgba(212, 175, 55, 0.3); backdrop-filter: blur(8px); }
+
+.memory-content { padding: 1.75rem 1.5rem 2rem; position: relative; z-index: 2; }
+.memory-title { font-family: var(--display); font-size: 1.45rem; color: var(--gold); margin-bottom: 0.6rem; letter-spacing: 0.02em; }
+.memory-caption { font-family: var(--serif); font-style: italic; color: var(--text-dim); font-size: 1.05rem; line-height: 1.5; font-weight: 300; }
+.memory-card:hover .memory-title { color: var(--gold-light); text-shadow: 0 0 20px rgba(244, 208, 63, 0.4); }
+
+.cta-section { text-align: center; padding: 2rem 2rem 8rem; position: relative; }
+.cta-section .divider { margin-bottom: 2.5rem; }
+
+.btn { font-family: var(--ui); font-size: 0.78rem; font-weight: 500; letter-spacing: 0.35em; text-transform: uppercase; padding: 1.1rem 3.25rem; background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 50%, var(--gold-dark) 100%); color: #1a0f08; border: none; cursor: pointer; position: relative; overflow: hidden; transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 0 0 40px rgba(212, 175, 55, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.4); border-radius: 2px; }
+.btn::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent); transition: left 0.7s; }
+.btn:hover::before { left: 100%; }
+.btn:hover { transform: translateY(-3px); box-shadow: 0 0 60px rgba(212, 175, 55, 0.7), 0 15px 40px rgba(0, 0, 0, 0.5); }
+.btn:active { transform: translateY(-1px); }
+
+.page-transition { position: fixed; inset: 0; background: var(--bg); z-index: 1000; pointer-events: none; opacity: 0; transition: opacity 0.9s cubic-bezier(0.4, 0, 0.2, 1); }
+.page-transition.active { opacity: 1; pointer-events: all; }
+.page-transition::after { content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 60px; height: 60px; border: 1px solid var(--gold); border-top-color: transparent; border-radius: 50%; opacity: 0; animation: spin 1s linear infinite; }
+.page-transition.active::after { opacity: 0.6; }
+
+@keyframes spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+
+@media (max-width: 640px) {
+  .gallery-grid { grid-template-columns: 1fr; padding: 0 1.25rem 4rem; }
+  .gallery-header { padding: 5.5rem 1.5rem 3rem; }
+  .eyebrow::before, .eyebrow::after { width: 25px; margin: 0 0.75rem; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+
+<button class="music-toggle" id="musicToggle" aria-label="Toggle music">
+  <svg class="icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>
+  <svg class="icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+</button>
+
+<div class="page">
+  <header class="gallery-header">
+    <p class="eyebrow">A chapter of us</p>
+    <h1>Our <em>Memories</em></h1>
+    <p class="subtitle" id="personalGreeting">Moments I keep returning to, again and again.</p>
+    <div class="divider"><span class="line"></span><span class="diamond"></span><span class="line"></span></div>
+  </header>
+
+  <section class="gallery-grid" id="galleryGrid">
+    <article class="memory-card">
+      <div class="memory-image-wrap">
+        <img class="memory-image" src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=800&q=80&auto=format&fit=crop" alt="First Meeting" onerror="this.onerror=null;this.src='images/photo1.jpg';">
+        <span class="memory-number">I</span>
+      </div>
+      <div class="memory-content">
+        <h2 class="memory-title">First Meeting</h2>
+        <p class="memory-caption">The day everything started — a glance, a smile, and suddenly the world made sense.</p>
+      </div>
+    </article>
+
+    <article class="memory-card">
+      <div class="memory-image-wrap">
+        <img class="memory-image" src="https://images.unsplash.com/photo-1529636798458-92182e6929e5?w=800&q=80&auto=format&fit=crop" alt="Best Day Ever" onerror="this.onerror=null;this.src='images/photo2.jpg';">
+        <span class="memory-number">II</span>
+      </div>
+      <div class="memory-content">
+        <h2 class="memory-title">Best Day Ever</h2>
+        <p class="memory-caption">A memory I will never forget. Every second is etched into who I am.</p>
+      </div>
+    </article>
+
+    <article class="memory-card">
+      <div class="memory-image-wrap">
+        <img class="memory-image" src="https://images.unsplash.com/photo-1494774157365-9e04c6720e47?w=800&q=80&auto=format&fit=crop" alt="Quiet Moments" onerror="this.onerror=null;this.src='images/photo3.jpg';">
+        <span class="memory-number">III</span>
+      </div>
+      <div class="memory-content">
+        <h2 class="memory-title">Quiet Moments</h2>
+        <p class="memory-caption">When the world faded away, and there was only you, and there was only me.</p>
+      </div>
+    </article>
+
+    <article class="memory-card">
+      <div class="memory-image-wrap">
+        <img class="memory-image" src="https://images.unsplash.com/photo-1518621736915-f3b1c41bfd00?w=800&q=80&auto=format&fit=crop" alt="Adventures Together" onerror="this.onerror=null;this.src='images/photo4.jpg';">
+        <span class="memory-number">IV</span>
+      </div>
+      <div class="memory-content">
+        <h2 class="memory-title">Adventures Together</h2>
+        <p class="memory-caption">Every road led to you. Every path felt like home when you walked beside me.</p>
+      </div>
+    </article>
+
+    <article class="memory-card">
+      <div class="memory-image-wrap">
+        <img class="memory-image" src="https://images.unsplash.com/photo-1525361810904-3aac8a3e8b9c?w=800&q=80&auto=format&fit=crop" alt="Your Smile" onerror="this.onerror=null;this.src='images/photo5.jpg';">
+        <span class="memory-number">V</span>
+      </div>
+      <div class="memory-content">
+        <h2 class="memory-title">Your Smile</h2>
+        <p class="memory-caption">My favorite kind of magic — the one that turns ordinary days into gold.</p>
+      </div>
+    </article>
+
+    <article class="memory-card">
+      <div class="memory-image-wrap">
+        <img class="memory-image" src="https://images.unsplash.com/photo-1521543387879-fc4ed343e2bf?w=800&q=80&auto=format&fit=crop" alt="Forever" onerror="this.onerror=null;this.src='images/photo6.jpg';">
+        <span class="memory-number">VI</span>
+      </div>
+      <div class="memory-content">
+        <h2 class="memory-title">Forever</h2>
+        <p class="memory-caption">And this is only the beginning of every chapter I want to write with you.</p>
+      </div>
+    </article>
+  </section>
+
+  <section class="cta-section">
+    <div class="divider"><span class="line"></span><span class="diamond"></span><span class="line"></span></div>
+    <button class="btn" id="nextBtn">One More Surprise</button>
+  </section>
+</div>
+
+<div class="page-transition" id="transition"></div>
+
+<script>
+// === Particle System ===
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+resize();
+window.addEventListener('resize', resize);
+
+class Particle {
+  constructor() { this.reset(true); }
+  reset(initial = false) {
+    this.x = Math.random() * canvas.width;
+    this.y = initial ? Math.random() * canvas.height : canvas.height + Math.random() * 100;
+    this.size = Math.random() * 1.6 + 0.3;
+    this.speedY = Math.random() * 0.5 + 0.1;
+    this.speedX = (Math.random() - 0.5) * 0.25;
+    this.opacity = Math.random() * 0.6 + 0.15;
+    this.twinkle = Math.random() * Math.PI * 2;
+    this.twinkleSpeed = Math.random() * 0.03 + 0.008;
+  }
+  update() {
+    this.y -= this.speedY; this.x += this.speedX; this.twinkle += this.twinkleSpeed;
+    if (this.y < -10 || this.x < -20 || this.x > canvas.width + 20) this.reset();
+  }
+  draw() {
+    const flicker = Math.sin(this.twinkle) * 0.45 + 0.55;
+    const glowSize = Math.max(0.5, this.size * 6);
+    const gradient = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, glowSize);
+    gradient.addColorStop(0, `rgba(244, 208, 63, ${this.opacity * flicker})`);
+    gradient.addColorStop(0.4, `rgba(212, 175, 55, ${this.opacity * flicker * 0.4})`);
+    gradient.addColorStop(1, 'rgba(212, 175, 55, 0)');
+    ctx.fillStyle = gradient;
+    ctx.beginPath(); ctx.arc(this.x, this.y, glowSize, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = `rgba(255, 248, 231, ${this.opacity * flicker})`;
+    ctx.beginPath(); ctx.arc(this.x, this.y, Math.max(0.2, this.size), 0, Math.PI * 2); ctx.fill();
+  }
+}
+const particles = [];
+const PC = window.innerWidth < 768 ? 40 : 80;
+for (let i = 0; i < PC; i++) particles.push(new Particle());
+function animate() { ctx.clearRect(0, 0, canvas.width, canvas.height); particles.forEach(p => { p.update(); p.draw(); }); requestAnimationFrame(animate); }
+animate();
+
+// === Ambient Music ===
+class AmbientMusic {
+  constructor() { this.ctx = null; this.master = null; this.isPlaying = false; this.timeoutId = null; }
+  init() {
+    if (this.ctx) return;
+    try {
+      this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      this.master = this.ctx.createGain(); this.master.gain.value = 0;
+      this.delay = this.ctx.createDelay(); this.delay.delayTime.value = 0.5;
+      this.feedback = this.ctx.createGain(); this.feedback.gain.value = 0.45;
+      this.wet = this.ctx.createGain(); this.wet.gain.value = 0.35;
+      this.delay.connect(this.feedback); this.feedback.connect(this.delay);
+      this.delay.connect(this.wet); this.wet.connect(this.master);
+      this.master.connect(this.ctx.destination);
+    } catch(e) {}
+  }
+  playNote(freq, time, duration, volume = 0.08, type = 'sine') {
+    if (!this.ctx) return;
+    const osc = this.ctx.createOscillator(); const gain = this.ctx.createGain(); const filter = this.ctx.createBiquadFilter();
+    osc.type = type; osc.frequency.value = freq;
+    filter.type = 'lowpass'; filter.frequency.value = 1800; filter.Q.value = 0.8;
+    gain.gain.setValueAtTime(0, time);
+    gain.gain.linearRampToValueAtTime(volume, time + 0.6);
+    gain.gain.linearRampToValueAtTime(volume * 0.6, time + duration * 0.5);
+    gain.gain.linearRampToValueAtTime(0, time + duration);
+    osc.connect(filter); filter.connect(gain); gain.connect(this.master); gain.connect(this.delay);
+    osc.start(time); osc.stop(time + duration + 0.1);
+  }
+  scheduleProgression() {
+    if (!this.isPlaying || !this.ctx) return;
+    const chords = [
+      [261.63, 329.63, 392.00, 493.88],
+      [220.00, 261.63, 329.63, 392.00],
+      [174.61, 220.00, 261.63, 349.23],
+      [196.00, 246.94, 293.66, 392.00]
+    ];
+    const melody = [523.25, 0, 659.25, 587.33, 0, 523.25, 440.00, 0];
+    const chordDuration = 4; const now = this.ctx.currentTime;
+    chords.forEach((chord, i) => {
+      this.playChord(chord, now + i * chordDuration, chordDuration + 1.5);
+      const melNote = melody[i * 2] || 0;
+      if (melNote) this.playNote(melNote, now + i * chordDuration + 1.5, 2.5, 0.04, 'triangle');
+    });
+    this.timeoutId = setTimeout(() => this.scheduleProgression(), chords.length * chordDuration * 1000);
+  }
+  playChord(notes, time, duration) { notes.forEach(freq => this.playNote(freq, time, duration, 0.05)); }
+  start() {
+    this.init(); if (!this.ctx) return;
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    this.isPlaying = true;
+    this.master.gain.cancelScheduledValues(this.ctx.currentTime);
+    this.master.gain.linearRampToValueAtTime(0.4, this.ctx.currentTime + 1.5);
+    this.scheduleProgression();
+  }
+  stop() {
+    this.isPlaying = false;
+    if (this.timeoutId) clearTimeout(this.timeoutId);
+    if (this.master && this.ctx) {
+      this.master.gain.cancelScheduledValues(this.ctx.currentTime);
+      this.master.gain.linearRampToValueAtTime(0, this.ctx.currentTime + 0.8);
+    }
+  }
+}
+const music = new AmbientMusic();
+const musicToggle = document.getElementById('musicToggle');
+function toggleMusic() {
+  if (music.isPlaying) { music.stop(); musicToggle.classList.remove('playing'); }
+  else { music.start(); musicToggle.classList.add('playing'); }
+}
+musicToggle.addEventListener('click', toggleMusic);
+
+// Resume music if it was playing on previous page
+let musicResumed = false;
+function resumeMusic() {
+  if (!musicResumed) {
+    musicResumed = true;
+    if (sessionStorage.getItem('musicEnabled') !== 'false') {
+      music.start(); musicToggle.classList.add('playing');
+    }
+  }
+}
+document.addEventListener('click', resumeMusic, { once: true });
+document.addEventListener('touchstart', resumeMusic, { once: true });
+document.addEventListener('keydown', resumeMusic, { once: true });
+
+// === Personalization ===
+const name = sessionStorage.getItem('surpriseName');
+if (name) {
+  document.getElementById('personalGreeting').innerHTML = `<em>${name}</em>, these are the moments I keep returning to.`;
+}
+
+// === Scroll animations ===
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((entry, i) => {
+    if (entry.isIntersecting) {
+      const delay = Array.from(entry.target.parentNode.children).indexOf(entry.target) % 3;
+      setTimeout(() => entry.target.classList.add('visible'), delay * 120);
+    }
+  });
+}, { threshold: 0.15 });
+document.querySelectorAll('.memory-card').forEach(card => observer.observe(card));
+
+// === Page transition ===
+const transition = document.getElementById('transition');
+document.getElementById('nextBtn').addEventListener('click', () => {
+  transition.classList.add('active');
+  setTimeout(() => { window.location.href = 'surprise.html'; }, 900);
+});
+</script>
+</body>
+</html>

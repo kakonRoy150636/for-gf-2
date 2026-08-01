@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For You</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0605;
+  --bg-2: #1a0f08;
+  --bg-3: #2d1810;
+  --gold: #d4af37;
+  --gold-light: #f4d03f;
+  --gold-dark: #b8941f;
+  --champagne: #f7e7c1;
+  --cream: #fff8e7;
+  --rose: #e8b4b8;
+  --text: #e8d9b5;
+  --text-dim: #a89878;
+  --muted: #6a5a44;
+  --serif: 'Cormorant Garamond', serif;
+  --display: 'Cinzel Decorative', serif;
+  --ui: 'Jost', sans-serif;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--serif); overflow-x: hidden; }
+body {
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 40%, rgba(45, 24, 16, 0.6) 0%, transparent 70%),
+    radial-gradient(ellipse at top, rgba(212, 175, 55, 0.12) 0%, transparent 50%),
+    radial-gradient(ellipse at center 70%, rgba(232, 180, 184, 0.06) 0%, transparent 60%),
+    var(--bg);
+  min-height: 100vh; position: relative;
+}
+#particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+body::after { content: ''; position: fixed; inset: 0; background: radial-gradient(ellipse at center, transparent 35%, rgba(0,0,0,0.7) 100%); pointer-events: none; z-index: 2; }
+
+#hearts-canvas, #confetti-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
+#confetti-canvas { z-index: 50; }
+
+.music-toggle { position: fixed; top: 1.75rem; right: 1.75rem; z-index: 100; width: 48px; height: 48px; border-radius: 50%; background: rgba(212, 175, 55, 0.08); border: 1px solid rgba(212, 175, 55, 0.3); backdrop-filter: blur(12px); color: var(--gold); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.4s; }
+.music-toggle:hover { background: rgba(212, 175, 55, 0.18); box-shadow: 0 0 25px rgba(212, 175, 55, 0.35); transform: scale(1.05); }
+.music-toggle svg { width: 20px; height: 20px; }
+.music-toggle .icon-on { display: none; }
+.music-toggle.playing .icon-off { display: none; }
+.music-toggle.playing .icon-on { display: block; }
+.music-toggle.playing { animation: musicPulse 2s ease-in-out infinite; }
+@keyframes musicPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.4); } 50% { box-shadow: 0 0 0 12px rgba(212, 175, 55, 0); } }
+
+.page { position: relative; z-index: 3; }
+
+/* Gift section */
+.gift-section { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 5rem 2rem 4rem; text-align: center; }
+.eyebrow { font-family: var(--ui); font-size: 0.7rem; letter-spacing: 0.45em; text-transform: uppercase; color: var(--gold); margin-bottom: 1.5rem; opacity: 0.85; display: flex; align-items: center; justify-content: center; animation: fadeIn 1.5s; }
+.eyebrow::before, .eyebrow::after { content: ''; display: inline-block; width: 50px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); margin: 0 1.25rem; }
+.gift-title { font-family: var(--display); font-weight: 700; font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.1; color: var(--cream); margin-bottom: 1rem; letter-spacing: 0.01em; animation: fadeInUp 1.4s; }
+.gift-title em { font-style: italic; font-weight: 400; background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--gold-dark)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.gift-subtitle { font-family: var(--serif); font-size: 1.2rem; font-style: italic; color: var(--text-dim); margin-bottom: 4rem; font-weight: 300; animation: fadeInUp 1.4s 0.2s both; }
+
+/* Gift Box */
+.gift-stage { position: relative; width: 320px; height: 360px; perspective: 1000px; margin-bottom: 2rem; }
+.gift-glow { position: absolute; inset: -60px; background: radial-gradient(circle, rgba(212, 175, 55, 0.35) 0%, rgba(232, 180, 184, 0.1) 30%, transparent 70%); filter: blur(30px); animation: glowPulse 3s ease-in-out infinite; pointer-events: none; }
+.gift-box { position: relative; width: 100%; height: 100%; cursor: pointer; transform-style: preserve-3d; transition: transform 0.4s; }
+.gift-box:hover { transform: translateY(-4px); }
+.gift-box.opened { cursor: default; pointer-events: none; }
+.gift-box.opened:hover { transform: none; }
+
+.box-body { position: absolute; bottom: 30px; left: 30px; width: 260px; height: 200px; background: linear-gradient(135deg, #2d1810 0%, #1a0f08 50%, #0a0605 100%); border: 2px solid var(--gold); border-radius: 6px; box-shadow: inset 0 -30px 50px rgba(0,0,0,0.6), inset 0 0 30px rgba(212, 175, 55, 0.1), 0 15px 50px rgba(0,0,0,0.6); overflow: hidden; }
+.box-body::before { content: ''; position: absolute; top: 0; left: 50%; width: 32px; height: 100%; background: linear-gradient(180deg, var(--gold-light), var(--gold), var(--gold-dark)); transform: translateX(-50%); box-shadow: 0 0 20px rgba(244, 208, 63, 0.4); }
+.box-body::after { content: ''; position: absolute; top: 50%; left: 0; width: 100%; height: 32px; background: linear-gradient(180deg, var(--gold-light), var(--gold), var(--gold-dark)); transform: translateY(-50%); box-shadow: 0 0 20px rgba(244, 208, 63, 0.4); }
+
+.box-inner-light { position: absolute; top: 0; left: 0; right: 0; height: 60%; background: radial-gradient(ellipse at top, rgba(244, 208, 63, 0.8) 0%, rgba(232, 180, 184, 0.3) 40%, transparent 70%); opacity: 0; transition: opacity 0.8s 0.5s; pointer-events: none; }
+.gift-box.opened .box-inner-light { opacity: 1; animation: innerGlow 2s ease-in-out infinite; }
+
+.lid { position: absolute; top: 80px; left: 20px; width: 280px; height: 60px; background: linear-gradient(135deg, #2d1810 0%, #1a0f08 50%, #0a0605 100%); border: 2px solid var(--gold); border-radius: 6px; transform-origin: center bottom; transform-style: preserve-3d; transition: transform 1.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 1s 0.8s; z-index: 4; box-shadow: 0 8px 25px rgba(0,0,0,0.6), inset 0 0 20px rgba(212, 175, 55, 0.15); }
+.lid::before { content: ''; position: absolute; top: 0; left: 50%; width: 32px; height: 100%; background: linear-gradient(180deg, var(--gold-light), var(--gold), var(--gold-dark)); transform: translateX(-50%); }
+.lid::after { content: ''; position: absolute; top: 50%; left: 0; width: 100%; height: 32px; background: linear-gradient(180deg, var(--gold-light), var(--gold), var(--gold-dark)); transform: translateY(-50%); }
+
+.bow { position: absolute; top: -42px; left: 50%; transform: translateX(-50%); width: 110px; height: 60px; z-index: 5; }
+.bow-loop { position: absolute; width: 45px; height: 55px; background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 50%, var(--gold-dark) 100%); border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; top: 5px; box-shadow: 0 4px 15px rgba(0,0,0,0.4), inset 0 0 15px rgba(255, 248, 231, 0.3); }
+.bow-left { left: 0; transform: rotate(-25deg); transform-origin: bottom right; }
+.bow-right { right: 0; transform: rotate(25deg); transform-origin: bottom left; }
+.bow-center { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); width: 22px; height: 28px; background: linear-gradient(180deg, var(--gold-dark), var(--gold)); border-radius: 4px; z-index: 6; box-shadow: inset 0 0 10px rgba(0,0,0,0.3); }
+.bow-tail { position: absolute; top: 35px; width: 12px; height: 30px; background: linear-gradient(180deg, var(--gold), var(--gold-dark)); }
+.bow-tail.left { left: 35px; transform: rotate(-15deg); }
+.bow-tail.right { right: 35px; transform: rotate(15deg); }
+
+.gift-box.opened .lid { transform: rotateX(-115deg) translateY(-15px) translateZ(20px); opacity: 0.3; }
+.gift-box.opened .bow { opacity: 0; transition: opacity 0.6s; transform: translateX(-50%) translateY(-30px); }
+
+.gift-hint { font-family: var(--serif); font-style: italic; font-size: 1rem; color: var(--gold); margin-top: 1.5rem; opacity: 0.7; animation: hintPulse 2s ease-in-out infinite; transition: opacity 0.5s; }
+.gift-box.opened ~ .gift-hint { opacity: 0; }
+
+/* Letter section */
+.letter-section { padding: 4rem 2rem; display: flex; justify-content: center; opacity: 0; transform: translateY(40px); transition: opacity 1.2s, transform 1.2s; }
+.letter-section.visible { opacity: 1; transform: translateY(0); }
+
+.letter { max-width: 640px; width: 100%; background: linear-gradient(135deg, rgba(255, 248, 231, 0.06) 0%, rgba(212, 175, 55, 0.03) 100%); border: 1px solid rgba(212, 175, 55, 0.4); border-radius: 4px; padding: 3.5rem 3rem; backdrop-filter: blur(15px); position: relative; box-shadow: 0 25px 70px rgba(0,0,0,0.6), 0 0 60px rgba(212, 175, 55, 0.15), inset 0 1px 0 rgba(255, 248, 231, 0.1); }
+.letter::before, .letter::after { content: ''; position: absolute; width: 30px; height: 30px; border: 1px solid var(--gold); opacity: 0.6; }
+.letter::before { top: 12px; left: 12px; border-right: none; border-bottom: none; }
+.letter::after { bottom: 12px; right: 12px; border-left: none; border-top: none; }
+
+.letter-greeting { font-family: var(--display); font-size: 1.5rem; color: var(--gold); margin-bottom: 2rem; font-style: italic; }
+.letter-body { font-family: var(--serif); font-size: 1.3rem; line-height: 1.9; color: var(--cream); font-weight: 300; white-space: pre-line; min-height: 200px; }
+.letter-body .cursor { display: inline-block; width: 2px; height: 1.2em; background: var(--gold); vertical-align: text-bottom; animation: blink 0.8s infinite; margin-left: 2px; }
+.letter-signature { font-family: var(--display); font-style: italic; font-size: 1.3rem; color: var(--gold); margin-top: 2.5rem; text-align: right; opacity: 0; transition: opacity 1s; }
+.letter-signature.show { opacity: 1; }
+
+/* Slideshow */
+.slideshow-section { padding: 6rem 2rem 4rem; opacity: 0; transform: translateY(40px); transition: opacity 1.2s, transform 1.2s; }
+.slideshow-section.visible { opacity: 1; transform: translateY(0); }
+.slideshow-header { text-align: center; margin-bottom: 3rem; }
+.slideshow-title { font-family: var(--display); font-size: clamp(1.75rem, 4vw, 2.75rem); color: var(--cream); margin-bottom: 0.75rem; }
+.slideshow-title em { font-style: italic; font-weight: 400; background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--gold-dark)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.slideshow-subtitle { font-family: var(--serif); font-style: italic; color: var(--text-dim); font-size: 1.1rem; }
+
+.slideshow { max-width: 800px; margin: 0 auto; position: relative; aspect-ratio: 4/3; border-radius: 8px; overflow: hidden; border: 1px solid rgba(212, 175, 55, 0.3); box-shadow: 0 25px 70px rgba(0,0,0,0.6), 0 0 50px rgba(212, 175, 55, 0.2); }
+.slideshow-frame { position: absolute; inset: 0; }
+.slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1.5s cubic-bezier(0.4, 0, 0.2, 1); }
+.slide.active { opacity: 1; }
+.slide img { width: 100%; height: 100%; object-fit: cover; animation: kenBurns 8s ease-out forwards; }
+.slide::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 50%, rgba(10, 6, 5, 0.7) 100%); pointer-events: none; }
+.slide-caption { position: absolute; bottom: 1.5rem; left: 0; right: 0; text-align: center; font-family: var(--serif); font-style: italic; font-size: 1.2rem; color: var(--cream); z-index: 2; padding: 0 2rem; text-shadow: 0 2px 10px rgba(0,0,0,0.8); }
+
+.slideshow-nav { display: flex; justify-content: center; gap: 0.75rem; margin-top: 1.5rem; }
+.nav-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(212, 175, 55, 0.3); border: none; cursor: pointer; transition: all 0.4s; padding: 0; }
+.nav-dot.active { background: var(--gold); box-shadow: 0 0 12px var(--gold); transform: scale(1.3); }
+
+/* Finale */
+.finale { padding: 8rem 2rem 6rem; text-align: center; opacity: 0; transform: translateY(40px); transition: opacity 1.5s, transform 1.5s; }
+.finale.visible { opacity: 1; transform: translateY(0); }
+.finale-divider { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-bottom: 2.5rem; }
+.finale-divider .line { width: 80px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+.finale-divider .diamond { width: 8px; height: 8px; background: var(--gold); transform: rotate(45deg); box-shadow: 0 0 15px var(--gold); }
+.finale-text { font-family: var(--display); font-weight: 700; font-size: clamp(2.25rem, 6vw, 4rem); line-height: 1.1; color: var(--cream); margin-bottom: 1.5rem; letter-spacing: 0.02em; }
+.finale-text em { font-style: italic; font-weight: 400; background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--gold-dark)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.finale-sub { font-family: var(--serif); font-style: italic; font-size: 1.3rem; color: var(--text-dim); }
+
+@keyframes glowPulse { 0%, 100% { opacity: 0.7; transform: scale(1); } 50% { opacity: 1; transform: scale(1.05); } }
+@keyframes innerGlow { 0%, 100% { opacity: 0.8; } 50% { opacity: 1; } }
+@keyframes hintPulse { 0%, 100% { opacity: 0.5; } 50% { opacity: 0.9; } }
+@keyframes blink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0; } }
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes kenBurns { from { transform: scale(1); } to { transform: scale(1.1); } }
+
+@media (max-width: 640px) {
+  .gift-stage { width: 260px; height: 320px; transform: scale(0.85); }
+  .letter { padding: 2.5rem 1.75rem; }
+  .letter-body { font-size: 1.1rem; }
+  .eyebrow::before, .eyebrow::after { width: 25px; margin: 0 0.75rem; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+<canvas id="hearts-canvas"></canvas>
+<canvas id="confetti-canvas"></canvas>
+
+<button class="music-toggle" id="musicToggle" aria-label="Toggle music">
+  <svg class="icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>
+  <svg class="icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+</button>
+
+<div class="page">
+  <section class="gift-section">
+    <p class="eyebrow">For your eyes only</p>
+    <h1 class="gift-title">A Gift, <em>Just For You</em></h1>
+    <p class="gift-subtitle" id="giftSubtitle">Tap the box. Something has been waiting inside.</p>
+
+    <div class="gift-stage">
+      <div class="gift-glow"></div>
+      <div class="gift-box" id="giftBox">
+        <div class="box-body">
+          <div class="box-inner-light"></div>
+        </div>
+        <div class="lid">
+          <div class="bow">
+            <div class="bow-loop bow-left"></div>
+            <div class="bow-loop bow-right"></div>
+            <div class="bow-tail left"></div>
+            <div class="bow-tail right"></div>
+            <div class="bow-center"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="gift-hint">click to open</p>
+  </section>
+
+  <section class="letter-section" id="letterSection">
+    <div class="letter">
+      <p class="letter-greeting" id="letterGreeting">My dearest,</p>
+      <div class="letter-body" id="letterBody"><span class="cursor"></span></div>
+      <p class="letter-signature" id="letterSignature">— Forever yours</p>
+    </div>
+  </section>
+
+  <section class="slideshow-section" id="slideshowSection">
+    <div class="slideshow-header">
+      <h2 class="slideshow-title">Moments in <em>Motion</em></h2>
+      <p class="slideshow-subtitle">A few of the frames my heart keeps replaying.</p>
+    </div>
+    <div class="slideshow" id="slideshow">
+      <div class="slide active"><img src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=900&q=80&auto=format&fit=crop" alt="" onerror="this.onerror=null;this.src='images/photo1.jpg';"><p class="slide-caption">Where it all began</p></div>
+      <div class="slide"><img src="https://images.unsplash.com/photo-1529636798458-92182e6929e5?w=900&q=80&auto=format&fit=crop" alt="" onerror="this.onerror=null;this.src='images/photo2.jpg';"><p class="slide-caption">Held, and never letting go</p></div>
+      <div class="slide"><img src="https://images.unsplash.com/photo-1494774157365-9e04c6720e47?w=900&q=80&auto=format&fit=crop" alt="" onerror="this.onerror=null;this.src='images/photo3.jpg';"><p class="slide-caption">Walking beside you, always</p></div>
+      <div class="slide"><img src="https://images.unsplash.com/photo-1518621736915-f3b1c41bfd00?w=900&q=80&auto=format&fit=crop" alt="" onerror="this.onerror=null;this.src='images/photo4.jpg';"><p class="slide-caption">The quiet kind of joy</p></div>
+    </div>
+    <div class="slideshow-nav" id="slideshowNav">
+      <button class="nav-dot active" data-index="0" aria-label="Slide 1"></button>
+      <button class="nav-dot" data-index="1" aria-label="Slide 2"></button>
+      <button class="nav-dot" data-index="2" aria-label="Slide 3"></button>
+      <button class="nav-dot" data-index="3" aria-label="Slide 4"></button>
+    </div>
+  </section>
+
+  <section class="finale" id="finale">
+    <div class="finale-divider"><span class="line"></span><span class="diamond"></span><span class="line"></span></div>
+    <h2 class="finale-text">Our Story <em>Continues</em>…</h2>
+    <p class="finale-sub">This was just a chapter. The rest is still unwritten.</p>
+  </section>
+</div>
+
+<script>
+// === Particle System (gold dust) ===
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+resize();
+window.addEventListener('resize', resize);
+
+class Particle {
+  constructor() { this.reset(true); }
+  reset(initial = false) {
+    this.x = Math.random() * canvas.width;
+    this.y = initial ? Math.random() * canvas.height : canvas.height + Math.random() * 100;
+    this.size = Math.random() * 1.6 + 0.3;
+    this.speedY = Math.random() * 0.5 + 0.1;
+    this.speedX = (Math.random() - 0.5) * 0.25;
+    this.opacity = Math.random() * 0.6 + 0.15;
+    this.twinkle = Math.random() * Math.PI * 2;
+    this.twinkleSpeed = Math.random() * 0.03 + 0.008;
+  }
+  update() { this.y -= this.speedY; this.x += this.speedX; this.twinkle += this.twinkleSpeed; if (this.y < -10 || this.x < -20 || this.x > canvas.width + 20) this.reset(); }
+  draw() {
+    const flicker = Math.sin(this.twinkle) * 0.45 + 0.55;
+    const glowSize = Math.max(0.5, this.size * 6);
+    const gradient = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, glowSize);
+    gradient.addColorStop(0, `rgba(244, 208, 63, ${this.opacity * flicker})`);
+    gradient.addColorStop(0.4, `rgba(212, 175, 55, ${this.opacity * flicker * 0.4})`);
+    gradient.addColorStop(1, 'rgba(212, 175, 55, 0)');
+    ctx.fillStyle = gradient;
+    ctx.beginPath(); ctx.arc(this.x, this.y, glowSize, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = `rgba(255, 248, 231, ${this.opacity * flicker})`;
+    ctx.beginPath(); ctx.arc(this.x, this.y, Math.max(0.2, this.size), 0, Math.PI * 2); ctx.fill();
+  }
+}
+const particles = [];
+const PC = window.innerWidth < 768 ? 40 : 80;
+for (let i = 0; i < PC; i++) particles.push(new Particle());
+function animate() { ctx.clearRect(0, 0, canvas.width, canvas.height); particles.forEach(p => { p.update(); p.draw(); }); requestAnimationFrame(animate); }
+animate();
+
+// === Floating Hearts ===
+const heartsCanvas = document.getElementById('hearts-canvas');
+const hCtx = heartsCanvas.getContext('2d');
+function resizeHearts() { heartsCanvas.width = window.innerWidth; heartsCanvas.height = window.innerHeight; }
+resizeHearts();
+window.addEventListener('resize', resizeHearts);
+
+class Heart {
+  constructor(burst = false, x, y) {
+    if (burst) {
+      this.x = x; this.y = y;
+      this.vx = (Math.random() - 0.5) * 6;
+      this.vy = (Math.random() - 1.2) * 5;
+      this.gravity = 0.08;
+      this.size = Math.random() * 14 + 8;
+      this.life = 1;
+      this.decay = 0.008;
+      this.burst = true;
+    } else {
+      this.reset();
+      this.burst = false;
+    }
+  }
+  reset() {
+    this.x = Math.random() * heartsCanvas.width;
+    this.y = heartsCanvas.height + 20;
+    this.vx = (Math.random() - 0.5) * 0.5;
+    this.vy = -Math.random() * 0.8 - 0.3;
+    this.size = Math.random() * 12 + 6;
+    this.rotation = (Math.random() - 0.5) * 0.5;
+    this.rotationSpeed = (Math.random() - 0.5) * 0.02;
+    this.opacity = Math.random() * 0.4 + 0.2;
+    this.color = Math.random() > 0.5 ? '#e8b4b8' : '#f4d03f';
+  }
+  update() {
+    if (this.burst) {
+      this.x += this.vx; this.y += this.vy;
+      this.vy += this.gravity;
+      this.life -= this.decay;
+      this.rotation = (this.rotation || 0) + 0.05;
+    } else {
+      this.x += this.vx; this.y += this.vy;
+      this.rotation += this.rotationSpeed;
+      if (this.y < -30) this.reset();
+    }
+  }
+  draw() {
+    const opacity = this.burst ? Math.max(0, this.life) : this.opacity;
+    hCtx.save();
+    hCtx.translate(this.x, this.y);
+    hCtx.rotate(this.rotation || 0);
+    hCtx.globalAlpha = opacity;
+    hCtx.fillStyle = this.color;
+    hCtx.shadowBlur = 15;
+    hCtx.shadowColor = this.color;
+    const s = this.size / 2;
+    hCtx.beginPath();
+    hCtx.moveTo(0, s * 0.3);
+    hCtx.bezierCurveTo(0, 0, -s, 0, -s, s * 0.3);
+    hCtx.bezierCurveTo(-s, s * 0.7, 0, s, 0, s * 1.2);
+    hCtx.bezierCurveTo(0, s, s, s * 0.7, s, s * 0.3);
+    hCtx.bezierCurveTo(s, 0, 0, 0, 0, s * 0.3);
+    hCtx.fill();
+    hCtx.restore();
+  }
+}
+const floatingHearts = [];
+const HEART_COUNT = window.innerWidth < 768 ? 12 : 20;
+for (let i = 0; i < HEART_COUNT; i++) {
+  const h = new Heart();
+  h.y = Math.random() * heartsCanvas.height;
+  floatingHearts.push(h);
+}
+const burstHearts = [];
+
+function animateHearts() {
+  hCtx.clearRect(0, 0, heartsCanvas.width, heartsCanvas.height);
+  floatingHearts.forEach(h => { h.update(); h.draw(); });
+  for (let i = burstHearts.length - 1; i >= 0; i--) {
+    burstHearts[i].update();
+    burstHearts[i].draw();
+    if (burstHearts[i].life <= 0) burstHearts.splice(i, 1);
+  }
+  requestAnimationFrame(animateHearts);
+}
+animateHearts();
+
+// === Confetti ===
+const confettiCanvas = document.getElementById('confetti-canvas');
+const cCtx = confettiCanvas.getContext('2d');
+function resizeConfetti() { confettiCanvas.width = window.innerWidth; confettiCanvas.height = window.innerHeight; }
+resizeConfetti();
+window.addEventListener('resize', resizeConfetti);
+
+class Confetti {
+  constructor(x, y) {
+    this.x = x; this.y = y;
+    const angle = Math.random() * Math.PI * 2;
+    const speed = Math.random() * 12 + 4;
+    this.vx = Math.cos(angle) * speed;
+    this.vy = Math.sin(angle) * speed - Math.random() * 8;
+    this.gravity = 0.3;
+    this.size = Math.random() * 8 + 4;
+    this.rotation = Math.random() * Math.PI * 2;
+    this.rotationSpeed = (Math.random() - 0.5) * 0.3;
+    this.life = 1;
+    this.decay = 0.008;
+    const colors = ['#d4af37', '#f4d03f', '#fff8e7', '#e8b4b8', '#b8941f', '#f7e7c1'];
+    this.color = colors[Math.floor(Math.random() * colors.length)];
+    this.shape = Math.random() > 0.5 ? 'rect' : 'heart';
+  }
+  update() {
+    this.x += this.vx; this.y += this.vy;
+    this.vy += this.gravity;
+    this.vx *= 0.99;
+    this.rotation += this.rotationSpeed;
+    this.life -= this.decay;
+  }
+  draw() {
+    if (this.life <= 0) return;
+    cCtx.save();
+    cCtx.globalAlpha = Math.max(0, this.life);
+    cCtx.translate(this.x, this.y);
+    cCtx.rotate(this.rotation);
+    cCtx.fillStyle = this.color;
+    cCtx.shadowBlur = 10;
+    cCtx.shadowColor = this.color;
+    if (this.shape === 'rect') {
+      cCtx.fillRect(-this.size/2, -this.size/4, this.size, this.size/2);
+    } else {
+      const s = this.size / 2;
+      cCtx.beginPath();
+      cCtx.moveTo(0, s * 0.3);
+      cCtx.bezierCurveTo(0, 0, -s, 0, -s, s * 0.3);
+      cCtx.bezierCurveTo(-s, s * 0.7, 0, s, 0, s * 1.2);
+      cCtx.bezierCurveTo(0, s, s, s * 0.7, s, s * 0.3);
+      cCtx.bezierCurveTo(s, 0, 0, 0, 0, s * 0.3);
+      cCtx.fill();
+    }
+    cCtx.restore();
+  }
+}
+const confettiPieces = [];
+function burstConfetti(x, y, count = 100) {
+  for (let i = 0; i < count; i++) confettiPieces.push(new Confetti(x, y));
+}
+function animateConfetti() {
+  cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+  for (let i = confettiPieces.length - 1; i >= 0; i--) {
+    confettiPieces[i].update();
+    confettiPieces[i].draw();
+    if (confettiPieces[i].life <= 0 || confettiPieces[i].y > confettiCanvas.height + 50) {
+      confettiPieces.splice(i, 1);
+    }
+  }
+  requestAnimationFrame(animateConfetti);
+}
+animateConfetti();
+
+// === Ambient Music ===
+class AmbientMusic {
+  constructor() { this.ctx = null; this.master = null; this.isPlaying = false; this.timeoutId = null; }
+  init() {
+    if (this.ctx) return;
+    try {
+      this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      this.master = this.ctx.createGain(); this.master.gain.value = 0;
+      this.delay = this.ctx.createDelay(); this.delay.delayTime.value = 0.5;
+      this.feedback = this.ctx.createGain(); this.feedback.gain.value = 0.45;
+      this.wet = this.ctx.createGain(); this.wet.gain.value = 0.35;
+      this.delay.connect(this.feedback); this.feedback.connect(this.delay);
+      this.delay.connect(this.wet); this.wet.connect(this.master);
+      this.master.connect(this.ctx.destination);
+    } catch(e) {}
+  }
+  playNote(freq, time, duration, volume = 0.08, type = 'sine') {
+    if (!this.ctx) return;
+    const osc = this.ctx.createOscillator(); const gain = this.ctx.createGain(); const filter = this.ctx.createBiquadFilter();
+    osc.type = type; osc.frequency.value = freq;
+    filter.type = 'lowpass'; filter.frequency.value = 1800; filter.Q.value = 0.8;
+    gain.gain.setValueAtTime(0, time);
+    gain.gain.linearRampToValueAtTime(volume, time + 0.6);
+    gain.gain.linearRampToValueAtTime(volume * 0.6, time + duration * 0.5);
+    gain.gain.linearRampToValueAtTime(0, time + duration);
+    osc.connect(filter); filter.connect(gain); gain.connect(this.master); gain.connect(this.delay);
+    osc.start(time); osc.stop(time + duration + 0.1);
+  }
+  scheduleProgression() {
+    if (!this.isPlaying || !this.ctx) return;
+    const chords = [
+      [261.63, 329.63, 392.00, 493.88],
+      [220.00, 261.63, 329.63, 392.00],
+      [174.61, 220.00, 261.63, 349.23],
+      [196.00, 246.94, 293.66, 392.00]
+    ];
+    const melody = [523.25, 0, 659.25, 587.33, 0, 523.25, 440.00, 0];
+    const chordDuration = 4; const now = this.ctx.currentTime;
+    chords.forEach((chord, i) => {
+      chord.forEach(freq => this.playNote(freq, now + i * chordDuration, chordDuration + 1.5, 0.05));
+      const melNote = melody[i * 2] || 0;
+      if (melNote) this.playNote(melNote, now + i * chordDuration + 1.5, 2.5, 0.04, 'triangle');
+    });
+    this.timeoutId = setTimeout(() => this.scheduleProgression(), chords.length * chordDuration * 1000);
+  }
+  start() {
+    this.init(); if (!this.ctx) return;
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    this.isPlaying = true;
+    this.master.gain.cancelScheduledValues(this.ctx.currentTime);
+    this.master.gain.linearRampToValueAtTime(0.4, this.ctx.currentTime + 1.5);
+    this.scheduleProgression();
+  }
+  stop() {
+    this.isPlaying = false;
+    if (this.timeoutId) clearTimeout(this.timeoutId);
+    if (this.master && this.ctx) {
+      this.master.gain.cancelScheduledValues(this.ctx.currentTime);
+      this.master.gain.linearRampToValueAtTime(0, this.ctx.currentTime + 0.8);
+    }
+  }
+}
+const music = new AmbientMusic();
+const musicToggle = document.getElementById('musicToggle');
+function toggleMusic() {
+  if (music.isPlaying) { music.stop(); musicToggle.classList.remove('playing'); }
+  else { music.start(); musicToggle.classList.add('playing'); }
+}
+musicToggle.addEventListener('click', toggleMusic);
+
+let musicResumed = false;
+function resumeMusic() {
+  if (!musicResumed) {
+    musicResumed = true;
+    if (sessionStorage.getItem('musicEnabled') !== 'false') {
+      music.start(); musicToggle.classList.add('playing');
+    }
+  }
+}
+document.addEventListener('click', resumeMusic, { once: true });
+document.addEventListener('touchstart', resumeMusic, { once: true });
+document.addEventListener('keydown', resumeMusic, { once: true });
+
+// === Personalization ===
+const name = sessionStorage.getItem('surpriseName');
+if (name) {
+  document.getElementById('giftSubtitle').textContent = `${name}, tap the box. Something has been waiting inside.`;
+  document.getElementById('letterGreeting').textContent = `My dearest ${name},`;
+}
+
+// === Gift box opening ===
+const giftBox = document.getElementById('giftBox');
+const letterSection = document.getElementById('letterSection');
+const letterBody = document.getElementById('letterBody');
+const letterSignature = document.getElementById('letterSignature');
+const slideshowSection = document.getElementById('slideshowSection');
+const finale = document.getElementById('finale');
+
+let opened = false;
+giftBox.addEventListener('click', () => {
+  if (opened) return;
+  opened = true;
+  giftBox.classList.add('opened');
+  
+  // Burst confetti from gift box center
+  const rect = giftBox.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  
+  // Multiple bursts for richness
+  burstConfetti(cx, cy, 80);
+  setTimeout(() => burstConfetti(cx - 50, cy, 40), 200);
+  setTimeout(() => burstConfetti(cx + 50, cy, 40), 400);
+  setTimeout(() => burstConfetti(cx, cy - 30, 30), 600);
+  
+  // Add burst hearts
+  for (let i = 0; i < 30; i++) {
+    burstHearts.push(new Heart(true, cx, cy));
+  }
+  
+  // Reveal letter section
+  setTimeout(() => {
+    letterSection.classList.add('visible');
+    setTimeout(() => {
+      letterSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => startTypewriter(), 1200);
+    }, 600);
+  }, 1800);
+});
+
+// === Typewriter Effect ===
+const letterText = `I don't always find the right words, but tonight I want you to know — you are the most beautiful part of my life.
+
+Your laughter is my favorite song. Your smile, my favorite view. Every moment with you feels like a memory I never want to let go of.
+
+Thank you for being you. Thank you for being mine.`;
+
+function startTypewriter() {
+  let i = 0;
+  letterBody.innerHTML = '<span class="cursor"></span>';
+  const cursor = letterBody.querySelector('.cursor');
+  
+  function type() {
+    if (i < letterText.length) {
+      const char = letterText[i];
+      const textNode = document.createTextNode(letterText.slice(0, i + 1));
+      letterBody.innerHTML = '';
+      letterBody.appendChild(textNode);
+      const newCursor = document.createElement('span');
+      newCursor.className = 'cursor';
+      letterBody.appendChild(newCursor);
+      i++;
+      
+      let delay = 35;
+      if (char === '.') delay = 400;
+      else if (char === ',') delay = 200;
+      else if (char === '\n') delay = 350;
+      else if (char === ' ') delay = 25;
+      
+      setTimeout(type, delay);
+    } else {
+      // Remove cursor after a moment
+      setTimeout(() => {
+        const c = letterBody.querySelector('.cursor');
+        if (c) c.remove();
+        letterSignature.classList.add('show');
+        // Reveal slideshow
+        setTimeout(() => {
+          slideshowSection.classList.add('visible');
+          setTimeout(() => {
+            slideshowSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            startSlideshow();
+            setTimeout(() => {
+              finale.classList.add('visible');
+            }, 2000);
+          }, 1000);
+        }, 2000);
+      }, 800);
+    }
+  }
+  type();
+}
+
+// === Slideshow ===
+const slides = document.querySelectorAll('.slide');
+const dots = document.querySelectorAll('.nav-dot');
+let currentSlide = 0;
+let slideshowInterval = null;
+
+function showSlide(index) {
+  slides.forEach((slide, i) => {
+    slide.classList.toggle('active', i === index);
+  });
+  dots.forEach((dot, i) => {
+    dot.classList.toggle('active', i === index);
+  });
+  currentSlide = index;
+}
+
+function startSlideshow() {
+  if (slideshowInterval) return;
+  slideshowInterval = setInterval(() => {
+    const next = (currentSlide + 1) % slides.length;
+    showSlide(next);
+  }, 4500);
+}
+
+dots.forEach((dot, i) => {
+  dot.addEventListener('click', () => {
+    showSlide(i);
+    if (slideshowInterval) {
+      clearInterval(slideshowInterval);
+      slideshowInterval = null;
+      setTimeout(startSlideshow, 3000);
+    }
+  });
+});
+
+// === Smooth scroll on load to top ===
+window.addEventListener('load', () => {
+  window.scrollTo(0, 0);
+});
+</script>
+</body>
+</html>
